@@ -1,0 +1,31 @@
+name: Update Daily News from ESPN
+
+on:
+  schedule:
+    - cron: '0 3,9,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-espn-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch ESPN RSS and build news.json
+        run: node scripts/fetch-espn.js
+
+      - name: Commit and push news.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add news.json
+          git diff --staged --quiet || (git commit -m "chore: update news.json from ESPN" && git push)
